@@ -17,7 +17,7 @@ it: the field loads the editor's script from a URL when the first such field is 
 
 ## Requirements
 
-- `@kabinet/vue` 0.2, Vue `3.6.0-rc.18`
+- `@kabinet/vue` 0.2.4 or later 0.2, Vue `3.6.0-rc.18`
 
 ## Quick start
 
