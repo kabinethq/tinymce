@@ -1,0 +1,48 @@
+{
+  "name": "@kabinet/tinymce",
+  "version": "0.1.0",
+  "description": "A rich text field on TinyMCE for the kabinet panel: the editor is loaded from a URL, not bundled.",
+  "license": "MIT",
+  "homepage": "https://kabinethq.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kabinethq/tinymce.git"
+  },
+  "keywords": [
+    "admin",
+    "panel",
+    "kabinet",
+    "vue",
+    "tinymce",
+    "rich-text"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "vue-tsc --noEmit && vite build",
+    "prepack": "pnpm build"
+  },
+  "peerDependencies": {
+    "@kabinet/vue": "^0.2.4",
+    "vue": "3.6.0-rc.18"
+  },
+  "devDependencies": {
+    "@kabinet/vue": "^0.2.4",
+    "@vitejs/plugin-vue": "6.1.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vue": "3.6.0-rc.18",
+    "vue-tsc": "3.3.14"
+  },
+  "files": [
+    "src",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
