@@ -1,6 +1,6 @@
 {
   "name": "@kabinet/tinymce",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A rich text field on TinyMCE for the kabinet panel: the editor is loaded from a URL, not bundled.",
   "license": "MIT",
   "homepage": "https://kabinethq.com",

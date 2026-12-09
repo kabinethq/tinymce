@@ -2,12 +2,15 @@
 // A RichEditor on TinyMCE (`kabinet/TinyMce`). TinyMCE is loaded from `src`, never bundled: from 7 on it is GPL or
 // commercial, and the app picks which with `license_key`. Until it has loaded (or if it can't) the HTML is edited
 // as text in the textarea it then replaces.
+import { locale } from '@kabinet/vue'
 import { onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { load, type Editor } from './load'
 
 type Markup = { elements: string[]; attributes: string[] }
 
 const SRC = 'https://cdn.jsdelivr.net/npm/tinymce@7.9.3/tinymce.min.js'
+// TinyMCE's own translations, by the panel's language; English is built in.
+const LANGUAGES = 'https://cdn.jsdelivr.net/npm/tinymce-i18n@26.12.7/langs7/'
 // The server's basic markup (protocol docs: BASIC) as TinyMCE rules, so the editor makes nothing a save would drop.
 // `b` is written as `strong`, `i` as `em`, `strike` as `s`.
 const BASIC = [
@@ -24,7 +27,7 @@ const props = defineProps<{
   src?: string
   /** `gpl`, or the app's commercial key. */
   license_key?: string
-  /** More of TinyMCE's own options, such as `language` and `language_url`. */
+  /** More of TinyMCE's own options; they win over the field's, such as `language` and `language_url`. */
   options?: Record<string, unknown>
 }>()
 const id = useId()
@@ -42,16 +45,39 @@ function validElements() {
   return [...attributes, ...props.markup.elements].join(',')
 }
 
-/** The panel's look: `data-theme` on <html>, else the device's. Read once, when the editor opens. */
+/** The panel's look: `data-theme` on <html>, else the device's. */
+const scheme = matchMedia('(prefers-color-scheme: dark)')
 function dark() {
   const theme = document.documentElement.dataset.theme
-  return theme === 'dark' || (!theme && matchMedia('(prefers-color-scheme: dark)').matches)
+  return theme === 'dark' || (!theme && scheme.matches)
 }
 
-onMounted(async () => {
+/** The panel's language as TinyMCE names it (`pt_BR`), and where its translation is; none for English. */
+function language() {
+  const name = locale.value.replace('-', '_')
+  return name.split('_')[0] === 'en' ? {} : { language: name, language_url: `${LANGUAGES}${name}.js` }
+}
+
+// TinyMCE takes its skin and language only when it opens: a change of either opens it again, on the same value.
+let shown = ''
+const looks = () => `${dark()}:${locale.value}`
+function reopen() {
+  if (editor && looks() !== shown) void open()
+}
+const observer = new MutationObserver(reopen)
+
+/** The latest `open`: an earlier one still loading gives way to it. */
+let opening = 0
+
+async function open() {
+  const mine = ++opening
   try {
     const tinymce = await load(props.src ?? SRC)
-    if (unmounted || !textarea.value) return
+    if (unmounted || mine !== opening || !textarea.value) return
+    editor?.remove()
+    editor = undefined
+    textarea.value.value = model.value ?? ''
+    shown = looks()
     const [created] = await tinymce.init({
       menubar: false,
       promotion: false,
@@ -61,6 +87,7 @@ onMounted(async () => {
       skin: dark() ? 'oxide-dark' : 'oxide',
       content_css: dark() ? 'dark' : 'default',
       iframe_aria_text: props.label,
+      ...language(),
       ...props.options,
       target: textarea.value,
       license_key: props.license_key,
@@ -68,14 +95,23 @@ onMounted(async () => {
       valid_elements: validElements(),
       setup: (created: Editor) => created.on('input change undo redo', () => { model.value = created.getContent() }),
     })
-    if (unmounted) created?.remove()
+    if (unmounted || mine !== opening) created?.remove()
     else editor = created
   } catch (error) {
     console.error('kabinet/TinyMce: the editor did not load; the field edits HTML as text', error)
   }
+}
+
+onMounted(() => {
+  void open()
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  scheme.addEventListener('change', reopen)
 })
+watch(locale, reopen)
 onBeforeUnmount(() => {
   unmounted = true
+  observer.disconnect()
+  scheme.removeEventListener('change', reopen)
   editor?.remove()
 })
 
