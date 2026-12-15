@@ -20,9 +20,14 @@ it: the field loads the editor's script from a URL when the first such field is 
 A field with `attachments()` on the backend (protocol 1.18) shows the image button: a pasted, dropped or picked
 picture is uploaded at once and the text keeps the URL the server answers with. Without it, the editor takes none.
 
+## Browsing for a file
+
+When a panel plugin picks files (`filePicker`, see `pickFile` in `@kabinet/vue`), the link dialog gets a browse
+button, and so does the image dialog of a field that takes pictures. The picked file's URL goes into the text.
+
 ## Requirements
 
-- `@kabinet/vue` 0.2.4 or later 0.2 and `@kabinet/api` 0.2.17 or later 0.2 (pictures), Vue `3.6.0-rc.18`
+- `@kabinet/vue` 0.2.25 or later 0.2 and `@kabinet/api` 0.2.17 or later 0.2 (pictures, browsing), Vue `3.6.0-rc.18`
 
 ## Quick start
 

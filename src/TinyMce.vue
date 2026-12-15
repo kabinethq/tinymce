@@ -3,7 +3,7 @@
 // commercial, and the app picks which with `license_key`. Until it has loaded (or if it can't) the HTML is edited
 // as text in the textarea it then replaces.
 import { api, type Invalid } from '@kabinet/api'
-import { FieldKeyKey, FormRecordKey, locale } from '@kabinet/vue'
+import { canPickFiles, FieldKeyKey, FormRecordKey, locale, pickFile } from '@kabinet/vue'
 import { inject, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { load, type Editor } from './load'
 
@@ -69,6 +69,21 @@ function pictures() {
   }
 }
 
+type PickerMeta = { filetype: 'image' | 'file' | 'media' }
+/** A "browse" button in the link dialog, and in the picture dialog when the field takes pictures (the server keeps
+ * `img` only then), when a plugin picks files (`pickFile`). */
+function browsing() {
+  if (!canPickFiles()) return {}
+  return {
+    file_picker_types: props.attachments && form ? 'file image' : 'file',
+    file_picker_callback: (done: (url: string, meta: { text?: string; alt?: string }) => void, _value: string, meta: PickerMeta) =>
+      void pickFile(meta.filetype === 'image' ? 'image' : 'file').then((file) => {
+        if (file) done(file.url, meta.filetype === 'image' ? { alt: '' } : { text: file.name })
+      }),
+    convert_urls: false,
+  }
+}
+
 /** The panel's look: `data-theme` on <html>, else the device's. */
 const scheme = matchMedia('(prefers-color-scheme: dark)')
 function dark() {
@@ -112,6 +127,7 @@ async function open() {
       content_css: dark() ? 'dark' : 'default',
       iframe_aria_text: props.label,
       ...pictures(),
+      ...browsing(),
       ...language(),
       ...props.options,
       target: textarea.value,
