@@ -2,8 +2,9 @@
 // A RichEditor on TinyMCE (`kabinet/TinyMce`). TinyMCE is loaded from `src`, never bundled: from 7 on it is GPL or
 // commercial, and the app picks which with `license_key`. Until it has loaded (or if it can't) the HTML is edited
 // as text in the textarea it then replaces.
-import { locale } from '@kabinet/vue'
-import { onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { api, type Invalid } from '@kabinet/api'
+import { FieldKeyKey, FormRecordKey, locale } from '@kabinet/vue'
+import { inject, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { load, type Editor } from './load'
 
 type Markup = { elements: string[]; attributes: string[] }
@@ -29,7 +30,11 @@ const props = defineProps<{
   license_key?: string
   /** More of TinyMCE's own options; they win over the field's, such as `language` and `language_url`. */
   options?: Record<string, unknown>
+  /** The field takes pictures (since 1.18): each is uploaded at once and the text holds its URL. */
+  attachments?: { accept: string[]; max_size: number }
 }>()
+const form = inject(FormRecordKey, null)
+const field = inject(FieldKeyKey, '')
 const id = useId()
 const helper = useId()
 const textarea = useTemplateRef<HTMLTextAreaElement>('control')
@@ -43,6 +48,25 @@ function validElements() {
   if (!props.markup) return BASIC
   const attributes = props.markup.attributes.length ? [`@[${props.markup.attributes.join('|')}]`] : []
   return [...attributes, ...props.markup.elements].join(',')
+}
+
+type BlobInfo = { blob: () => Blob; filename: () => string }
+
+/** Pictures pasted, dropped or picked go to the server at once (`attachments`); the text keeps the URL it answers
+ * with as it is, not made relative to the panel. Without a form to put them in, the editor takes none. */
+function pictures() {
+  if (!props.attachments || !form) return {}
+  const { resource, record } = form
+  return {
+    plugins: 'lists link table code image',
+    toolbar: 'blocks | bold italic | bullist numlist blockquote | link image table | code',
+    images_file_types: props.attachments.accept.map(extension => extension.replace('.', '')).join(','),
+    convert_urls: false,
+    images_upload_handler: (blob: BlobInfo, progress: (percent: number) => void) =>
+      api.attachPicture(resource, record?.id ?? null, field, new File([blob.blob()], blob.filename()), done => progress(done * 100))
+        .then(answer => answer.url)
+        .catch((error: Invalid | Error) => Promise.reject({ message: 'errors' in error ? error.errors.file?.[0] ?? error.message : error.message, remove: true })),
+  }
 }
 
 /** The panel's look: `data-theme` on <html>, else the device's. */
@@ -87,6 +111,7 @@ async function open() {
       skin: dark() ? 'oxide-dark' : 'oxide',
       content_css: dark() ? 'dark' : 'default',
       iframe_aria_text: props.label,
+      ...pictures(),
       ...language(),
       ...props.options,
       target: textarea.value,

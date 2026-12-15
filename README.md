@@ -15,9 +15,14 @@ it: the field loads the editor's script from a URL when the first such field is 
 - [HugeRTE](https://hugerte.org/), an MIT fork of TinyMCE 6, works the same: set `src` to its script
   (`https://cdn.jsdelivr.net/npm/hugerte@1/hugerte.min.js`) and leave `license_key` out.
 
+## Pictures
+
+A field with `attachments()` on the backend (protocol 1.18) shows the image button: a pasted, dropped or picked
+picture is uploaded at once and the text keeps the URL the server answers with. Without it, the editor takes none.
+
 ## Requirements
 
-- `@kabinet/vue` 0.2.4 or later 0.2, Vue `3.6.0-rc.18`
+- `@kabinet/vue` 0.2.4 or later 0.2 and `@kabinet/api` 0.2.17 or later 0.2 (pictures), Vue `3.6.0-rc.18`
 
 ## Quick start
 
