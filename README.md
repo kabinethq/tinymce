@@ -45,6 +45,8 @@ tinymce({
 
 What a button inserts is kept only if the field's markup allows it (`allow()` on the backend), as for anything typed.
 
+`showCount()` on the backend's field shows how many characters the text has under the editor, markup left out.
+
 ## Requirements
 
 - `@kabinet/vue` 0.2.25 or later 0.2 and `@kabinet/api` 0.2.17 or later 0.2 (pictures, browsing), Vue `3.6.0-rc.18`

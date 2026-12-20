@@ -4,7 +4,7 @@
 // as text in the textarea it then replaces.
 import { api, type Invalid } from '@kabinet/api'
 import { canPickFiles, FieldKeyKey, FormRecordKey, locale, pickFile } from '@kabinet/vue'
-import { inject, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { load, type Editor } from './load'
 import { TinyMceConfigKey } from './config'
 
@@ -33,7 +33,10 @@ const props = defineProps<{
   options?: Record<string, unknown>
   /** The field takes pictures (since 1.18): each is uploaded at once and the text holds its URL. */
   attachments?: { accept: string[]; max_size: number }
+  /** Shows how many characters the text has, markup left out (since 1.23). */
+  show_count?: boolean
 }>()
+const count = computed(() => props.show_count ? [...(new DOMParser().parseFromString(model.value ?? '', 'text/html').body.textContent ?? '')].length : 0)
 const form = inject(FormRecordKey, null)
 const app = inject(TinyMceConfigKey, {})
 const field = inject(FieldKeyKey, '')
@@ -175,6 +178,7 @@ watch(() => props.readonly, (readonly) => editor?.mode.set(readonly ? 'readonly'
     <textarea :id="id" ref="control" data-part="control" :value="model ?? ''" :readonly="readonly"
       :aria-describedby="helper_text ? helper : undefined" :aria-invalid="error ? true : undefined"
       @input="model = ($event.target as HTMLTextAreaElement).value"></textarea>
+    <small v-if="show_count" data-part="count">{{ count }}</small>
     <small v-if="helper_text" :id="helper" data-part="helper">{{ helper_text }}</small>
     <small v-if="error" data-part="error">{{ error }}</small>
   </div>
