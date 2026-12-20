@@ -25,6 +25,26 @@ picture is uploaded at once and the text keeps the URL the server answers with. 
 When a panel plugin picks files (`filePicker`, see `pickFile` in `@kabinet/vue`), the link dialog gets a browse
 button, and so does the image dialog of a field that takes pictures. The picked file's URL goes into the text.
 
+## Options and buttons of your own
+
+A field's `options` come from the backend as JSON, so they can't hold functions. What every field should have,
+set in JS when you add the plugin: `options` over kabinet's own (a field's `options` from the backend still win),
+and `setup`, which runs as each editor is set up, after kabinet's own, with TinyMCE's editor:
+
+```ts
+tinymce({
+  options: { toolbar: 'blocks | bold italic | link | snippets | code' },
+  setup(editor) {
+    editor.ui.registry.addMenuButton('snippets', {
+      text: 'Insert',
+      fetch: (done) => done([{ type: 'menuitem', text: 'Money', onAction: () => editor.insertContent('<p class="money">…</p>') }]),
+    })
+  },
+})
+```
+
+What a button inserts is kept only if the field's markup allows it (`allow()` on the backend), as for anything typed.
+
 ## Requirements
 
 - `@kabinet/vue` 0.2.25 or later 0.2 and `@kabinet/api` 0.2.17 or later 0.2 (pictures, browsing), Vue `3.6.0-rc.18`

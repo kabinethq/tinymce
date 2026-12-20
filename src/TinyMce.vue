@@ -6,6 +6,7 @@ import { api, type Invalid } from '@kabinet/api'
 import { canPickFiles, FieldKeyKey, FormRecordKey, locale, pickFile } from '@kabinet/vue'
 import { inject, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 import { load, type Editor } from './load'
+import { TinyMceConfigKey } from './config'
 
 type Markup = { elements: string[]; attributes: string[] }
 
@@ -34,6 +35,7 @@ const props = defineProps<{
   attachments?: { accept: string[]; max_size: number }
 }>()
 const form = inject(FormRecordKey, null)
+const app = inject(TinyMceConfigKey, {})
 const field = inject(FieldKeyKey, '')
 const id = useId()
 const helper = useId()
@@ -129,12 +131,16 @@ async function open() {
       ...pictures(),
       ...browsing(),
       ...language(),
+      ...app.options,
       ...props.options,
       target: textarea.value,
       license_key: props.license_key,
       readonly: props.readonly,
       valid_elements: validElements(),
-      setup: (created: Editor) => created.on('input change undo redo', () => { model.value = created.getContent() }),
+      setup: (created: Editor) => {
+        created.on('input change undo redo', () => { model.value = created.getContent() })
+        app.setup?.(created)
+      },
     })
     if (unmounted || mine !== opening) created?.remove()
     else editor = created
