@@ -68,7 +68,7 @@ function pictures() {
     images_file_types: props.attachments.accept.map(extension => extension.replace('.', '')).join(','),
     convert_urls: false,
     images_upload_handler: (blob: BlobInfo, progress: (percent: number) => void) =>
-      api.attachPicture(resource, record?.id ?? null, field, new File([blob.blob()], blob.filename()), done => progress(done * 100))
+      api.attachPicture({ resource, record: record?.id, field }, new File([blob.blob()], blob.filename()), done => progress(done * 100))
         .then(answer => answer.url)
         .catch((error: Invalid | Error) => Promise.reject({ message: 'errors' in error ? error.errors.file?.[0] ?? error.message : error.message, remove: true })),
   }
