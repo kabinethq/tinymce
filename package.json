@@ -1,6 +1,6 @@
 {
   "name": "@kabinet/tinymce",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "A rich text field on TinyMCE for the kabinet panel: the editor is loaded from a URL, not bundled.",
   "license": "MIT",
   "homepage": "https://kabinethq.com",
@@ -25,13 +25,13 @@
     "prepack": "pnpm build"
   },
   "peerDependencies": {
-    "@kabinet/api": "^0.2.17",
-    "@kabinet/vue": "^0.2.28",
+    "@kabinet/api": "^0.2.22",
+    "@kabinet/vue": "^0.2.31",
     "vue": "3.6.0-rc.20"
   },
   "devDependencies": {
-    "@kabinet/api": "^0.2.17",
-    "@kabinet/vue": "^0.2.28",
+    "@kabinet/api": "^0.2.22",
+    "@kabinet/vue": "^0.2.31",
     "@vitejs/plugin-vue": "6.1.1",
     "typescript": "6.0.3",
     "vite": "8.4.1",
